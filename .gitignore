@@ -1,0 +1,13 @@
+.mm/
+__pycache__/
+cache/
+out/
+qa/
+dist/
+*.mp4
+*.mkv
+*.wav
+*.npy
+*.jpg
+*.png
+!refs/**
