@@ -22,9 +22,9 @@ Danach alles mit `.mm/env/bin/python` (Windows: `.mm\env\python.exe`) aus dem Re
 | `engine/` | Mal-Engine (`paint`), Tusche-Cels (`ink`, `brush`), metrische Kamera (`cam`), Compositing und Film-Finish (`comp`). Aus „The Last Page“ übernommen, siehe `THIRD_PARTY.md` |
 | `audio/` | Synthese-Kern (`core`) und Instrumente (`inst`) aus „The Last Page“ |
 | `prototypes/` | erste Tests: `still.py` (Standbild Feld bei Nacht), `testshot.py` (7-s-Testshot mit Ton). Eigene einfache Malschicht, noch ohne `engine/` |
-| `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest und zeigt das Muster einer Shot-Datei |
+| `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest, `e00/s02.py` das Standbild „Feld bei Nacht“ mit `engine.paint` (Referenz für Look und Malreihenfolge) |
 | `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`; `master` fehlt noch |
-| `refs/` | gemeinfreie Referenzbilder für den Kritiker |
+| `refs/` | gemeinfreie Referenzbilder für den Kritiker; `refs/README.md` listet, was noch fehlt |
 
 ## Werkzeuge
 
@@ -47,7 +47,13 @@ Shots erben von `tools.shot.Shot` und cachen unbewegte Platten mit `plate(id, na
 
 ## Nächste Schritte
 
-1. Das Standbild aus `prototypes/still.py` mit `engine.paint` (Borstenstriche, `repaint`) neu malen, bis es die Prüfschleife besteht.
-2. Die Gestalt als eigenes Modul `engine/gestalt.py` mit Posenblatt, als Cel mit `engine.ink`.
-3. Den Testshot als `folgen/e00/s01.py` auf Engine und Shot-Schnittstelle umziehen.
-4. `tools/master.py`: Shots und Ton zum Master zusammenführen (H.264 1080p24, −14 LUFS).
+1. Die Gestalt als eigenes Modul `engine/gestalt.py` mit Posenblatt, als Cel mit `engine.ink`.
+2. Den Testshot als `folgen/e00/s01.py` auf Engine und Shot-Schnittstelle umziehen.
+3. `tools/master.py`: Shots und Ton zum Master zusammenführen (H.264 1080p24, −14 LUFS).
+4. Restliche Referenzbilder nach `refs/` holen (Liste in `refs/README.md`).
+
+## Offen für die Engine-Lane
+
+- Filmkorn in `comp.finish` ist pixelfein und wirkt auf 1:1 digital; Bibel und Kritiker wollen weiches Helligkeitskorn von 1,5–2 px, in den Schatten stärker.
+- `comp.finish` kostet allein ca. 0,3 s pro Frame (Halation auf Viertelgröße rechnen?).
+- Staub und Kratzer (Bibel: selten) fehlen im Finish noch.
