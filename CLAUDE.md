@@ -22,9 +22,21 @@ Danach alles mit `.mm/env/bin/python` (Windows: `.mm\env\python.exe`) aus dem Re
 | `engine/` | Mal-Engine (`paint`), Tusche-Cels (`ink`, `brush`), metrische Kamera (`cam`), Compositing und Film-Finish (`comp`). Aus „The Last Page“ übernommen, siehe `THIRD_PARTY.md` |
 | `audio/` | Synthese-Kern (`core`) und Instrumente (`inst`) aus „The Last Page“ |
 | `prototypes/` | erste Tests: `still.py` (Standbild Feld bei Nacht), `testshot.py` (7-s-Testshot mit Ton). Eigene einfache Malschicht, noch ohne `engine/` |
-| `folgen/` | Shots je Folge (`folgen/e01/s01.py` …), noch leer |
-| `tools/` | still, sheet, render, master, noch leer |
+| `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest und zeigt das Muster einer Shot-Datei |
+| `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`; `master` fehlt noch |
 | `refs/` | gemeinfreie Referenzbilder für den Kritiker |
+
+## Werkzeuge
+
+```bash
+python tools/still.py e01_s03              # 6 Standbilder + je drei 1:1-Ausschnitte -> qa/e01_s03/
+python tools/sheet.py e01_s03              # Übersicht über den Shot
+python tools/sheet.py e01_s03 --strip 96 8 # Bewegungsstreifen mit Differenzen
+python tools/sheet.py e01_s03 --check      # Squint-Test, Handy bei halber Helligkeit
+python tools/render.py e01_s03 --preview   # Vorschau; ohne --preview nahezu verlustfrei nach out/
+```
+
+Shots erben von `tools.shot.Shot` und cachen unbewegte Platten mit `plate(id, name, version, build)`. Das Film-Finish (`engine.comp.finish`) wenden die Werkzeuge an, nicht der Shot; `finish = dict(grain, hal, vig)` steuert es.
 
 ## Regeln
 
@@ -35,7 +47,7 @@ Danach alles mit `.mm/env/bin/python` (Windows: `.mm\env\python.exe`) aus dem Re
 
 ## Nächste Schritte
 
-1. `tools/` anlegen: `still.py`, `sheet.py`, `render.py` nach der Shot-Schnittstelle der Bibel.
-2. Das Standbild aus `prototypes/still.py` mit `engine.paint` (Borstenstriche, `repaint`) neu malen, bis es die Prüfschleife besteht.
-3. Die Gestalt als eigenes Modul `engine/gestalt.py` mit Posenblatt, als Cel mit `engine.ink`.
-4. Den Testshot als `folgen/e00/s01.py` auf Engine und Shot-Schnittstelle umziehen.
+1. Das Standbild aus `prototypes/still.py` mit `engine.paint` (Borstenstriche, `repaint`) neu malen, bis es die Prüfschleife besteht.
+2. Die Gestalt als eigenes Modul `engine/gestalt.py` mit Posenblatt, als Cel mit `engine.ink`.
+3. Den Testshot als `folgen/e00/s01.py` auf Engine und Shot-Schnittstelle umziehen.
+4. `tools/master.py`: Shots und Ton zum Master zusammenführen (H.264 1080p24, −14 LUFS).
