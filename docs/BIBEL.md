@@ -1,6 +1,6 @@
 # Serien-Bibel – Horror-Serie aus Code
 
-Stand: 11.12.2026
+Stand: 12.12.2026
 
 ## Worum es geht
 
@@ -31,12 +31,13 @@ Der Schrecken kommt aus einer Welt mit eigenen Regeln, die der Zuschauer nach un
 
 Eine wiederkehrende Figur, gebaut als eigenes Code-Modul, damit sie in jeder Folge exakt gleich aussieht. Arbeitsname: „Der Lange“.
 
-- **Erscheinung:** etwa 2,8 m groß, sehr dünn, leicht nach vorn gebeugt. Arme bis unter die Knie, lange Finger, kleiner Kopf auf zu langem Hals. Das Gesicht ist nie erkennbar, nur zwei Augenpunkte, die Licht spiegeln.
+- **Erscheinung:** etwa 2,8 m groß (aufrecht gemessen), sehr dünn, tief gebückt mit dem Umriss eines Geiers: runder Buckel, darunter die Schulterlinie, der Hals wächst dick vorn aus dem Buckel, der Schädel hängt etwa auf Schulterhöhe. Arme bis unter die Knie, lange Finger, knotige Gelenke wie trockenes Holz. Strohbüschel an Halsansatz, Buckel, Hüfte, Ellbogen und Handgelenken brechen den Umriss. Das Gesicht ist nie erkennbar, nur zwei Augenpunkte, die Licht spiegeln.
+- **Festgelegt am 12.12.2026** mit dem Posenblatt aus `tools/posenblatt.py`. Aufrecht erinnerte sie an Slender Man und Siren Head; der gebückte Umriss und das Stroh grenzen sie ab und machen sie mit Vogelscheuchen verwechselbar.
 - **Abgrenzung:** kein Anzug, kein weißes Gesicht, keine Tentakel. Die Gestalt darf nicht an Slender Man oder andere bekannte Kreaturen erinnern.
 - **Bewegung:** fast nie. Wenn doch, dann zu langsam oder ruckhaft, gezeichnet auf Vierern statt Zweiern, also in einem anderen Rhythmus als der Rest der Welt. Der Kopf neigt sich, bevor der Körper folgt.
 - **Darstellung:** als Cel. Fläche fast schwarz, aber nie reines Schwarz (`#0d0c12`), ein harter Schatten, Randlicht von der nächsten Lichtquelle, leichtes Zittern der Linie pro Zeichnung.
 - **Zweideutigkeit:** In jeder Folge stehen Vogelscheuchen. Man weiß nie sicher, welche Gestalt eine Vogelscheuche ist.
-- **Modul:** `gestalt.draw(img, cam, pos, pose, f, light)` mit festen Posen (stehen, neigen, greifen, halb verdeckt). Nur die Gestalt-Lane ändert dieses Modul.
+- **Modul:** `engine/gestalt.py`, `gestalt.draw(img, cam, pos, pose, f, light)` mit festen Posen (stehen, neigen, greifen, halb verdeckt); `gestalt.cel()` liefert die Ebene einzeln. Nur die Gestalt-Lane ändert dieses Modul.
 
 ## Farbskript
 
@@ -181,7 +182,8 @@ Diese Bibel liegt als `docs/BIBEL.md` im Repo, und die `CLAUDE.md` verweist dara
 - [ ] Anthologie mit eigenständigen Folgen oder fortlaufende Geschichte
 - [ ] Folgenlänge: 6–10 Minuten oder zum Start kürzer
 - [ ] Erzählstimme ja oder nein, und wessen Stimme
-- [ ] Name, Herkunft und endgültige Form der Gestalt
+- [x] Endgültige Form der Gestalt (12.12.2026, siehe „Die Gestalt“)
+- [ ] Name und Herkunft der Gestalt
 - [ ] Akzentfarbe des Grauens: krankes Grün oder tiefes Rot
 - [ ] Render-Rechner: Kerne, Betriebssystem, pycairo-Installation
 - [ ] Kanal: NACHBILD oder ein neuer Kanal
