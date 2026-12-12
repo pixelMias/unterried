@@ -335,9 +335,9 @@ def cel(cam, pos, pose='stehen', f=0, light=None, *, amount=1.0, lean=-1, fog=0.
         pts = [hc + (cr * du - sr * dv, sr * du + cr * dv) for du, dv in ((.05, .02), (.078, .016))]
         e = pr(np.asarray(pts))
         sep = np.linalg.norm(e[1] - e[0])
-        if sep < 2.2:                                   # in der Ferne mindestens auflösbar getrennt
+        if sep < 3.0:                                   # in der Ferne mindestens auflösbar getrennt
             mid, dv = (e[0] + e[1]) / 2, (e[1] - e[0]) / max(sep, 1e-6)
-            e = np.stack([mid - dv * 1.1, mid + dv * 1.1])
+            e = np.stack([mid - dv * 1.5, mid + dv * 1.5])
         (c0, _), _L = lit[0]
         k = float(np.clip(np.max(c0) * 1.2, .05, .4)) * (1 - .7 * max(fog_lo, fog_hi))
         col = np.clip(c0 / max(np.max(c0), 1e-6), 0, 1) * .6 + .4

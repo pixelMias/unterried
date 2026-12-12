@@ -22,7 +22,7 @@ Danach alles mit `.mm/env/bin/python` (Windows: `.mm\env\python.exe`) aus dem Re
 | `engine/` | Mal-Engine (`paint`), Tusche-Cels (`ink`, `brush`), metrische Kamera (`cam`), Compositing und Film-Finish (`comp`), aus „The Last Page“ übernommen (siehe `THIRD_PARTY.md`). Neu: `gestalt` (die Gestalt als Cel, nur die Gestalt-Lane ändert es) |
 | `audio/` | Synthese-Kern (`core`) und Instrumente (`inst`) aus „The Last Page“ |
 | `prototypes/` | erste Tests: `still.py` (Standbild Feld bei Nacht), `testshot.py` (7-s-Testshot mit Ton). Eigene einfache Malschicht, noch ohne `engine/` |
-| `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest, `e00/s02.py` das Standbild „Feld bei Nacht“ mit `engine.paint` (Referenz für Look und Malreihenfolge) |
+| `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest, `e00/s01.py` der Testshot (Gestalt, Licht aus, Ton), `e00/s02.py` das Standbild „Feld bei Nacht“ mit `engine.paint` (Referenz für Look und Malreihenfolge) |
 | `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`, `posenblatt.py` (Prüfbögen der Gestalt nach `qa/gestalt/`); `master` fehlt noch |
 | `refs/` | gemeinfreie Referenzbilder für den Kritiker; `refs/README.md` listet, was noch fehlt |
 
@@ -46,7 +46,9 @@ img = gestalt.draw(img, cam, (x, y, 0), 'neigen', f, [gestalt.lamp((lx, ly, 1.5)
 # gestalt.cel(...) liefert die Ebene einzeln, z. B. um Halme davor zu malen; gestalt.fours(f) für Bewegung auf Vierern
 ```
 
-Shots erben von `tools.shot.Shot` und cachen unbewegte Platten mit `plate(id, name, version, build)`. Das Film-Finish (`engine.comp.finish`) wenden die Werkzeuge an, nicht der Shot; `finish = dict(grain, hal, vig)` steuert es.
+Shots erben von `tools.shot.Shot` und cachen unbewegte Platten mit `plate(id, name, version, build)`. Das Film-Finish (`engine.comp.finish`) wenden die Werkzeuge an, nicht der Shot; `finish = dict(grain, hal, vig)` steuert es. Eine optionale Methode `ton()` liefert `(stereo float, samplerate)`; `render.py` legt den Ton dann an.
+
+Licht in einem Shot schalten: nie das ganze Bild dimmen. Nur die Anteile der Quelle nehmen (Bodenlicht, Nebelhof, Glas, Glühen), Himmel und Mond bleiben stehen (siehe `e00/s01.py`).
 
 ## Regeln
 
@@ -57,7 +59,7 @@ Shots erben von `tools.shot.Shot` und cachen unbewegte Platten mit `plate(id, na
 
 ## Nächste Schritte
 
-1. Den Testshot als `folgen/e00/s01.py` auf Engine und Shot-Schnittstelle umziehen.
+1. Ton-Grundlagen als eigene Bausteine in `audio/` (Wind, Drone, Laterne; Bibel, Reihenfolge Schritt 4), der Ton des Testshots zieht dorthin um.
 2. `tools/master.py`: Shots und Ton zum Master zusammenführen (H.264 1080p24, −14 LUFS).
 3. Restliche Referenzbilder nach `refs/` holen (Liste in `refs/README.md`).
 

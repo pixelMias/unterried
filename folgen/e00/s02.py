@@ -394,7 +394,8 @@ def grass_colors(guide, x0, y0, d, tg, kind, r, Ig_at):
 
 
 # ------------------------------------------------------------------ Platte
-def build_plate():
+def build_plate(with_figure=True):
+    """with_figure=False: dieselbe Platte ohne den Platzhalter der Gestalt (für Shots, die engine.gestalt benutzen)."""
     guide, lab = guide_and_labels()
     ang = angle_map(lab)
     sky = lab == 0
@@ -431,7 +432,8 @@ def build_plate():
     op = np.where(kind == 1, .95, np.clip(.75 - .25 * tg, .45, 1)).astype(f32) * r.uniform(.7, 1, y0.size).astype(f32)
     cv = Canvas(img=img)
     fig, eyes = cel_figure()
-    events = sorted([(SCARE['y'], cel_scarecrow()), (FIG['y'], fig), (POST['y'], cel_post())], key=lambda e: e[0])
+    ev = [(SCARE['y'], cel_scarecrow()), (POST['y'], cel_post())] + ([(FIG['y'], fig)] if with_figure else [])
+    events = sorted(ev, key=lambda e: e[0])
     i0 = 0
     for ey, layer in events + [(1e9, None)]:
         i1 = int(np.searchsorted(y0, ey))

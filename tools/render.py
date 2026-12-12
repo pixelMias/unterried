@@ -7,6 +7,8 @@
   python tools/render.py e01_s03 --lossless      # FFV1, wirklich verlustfrei (sehr große Dateien)
 
 Am Ende steht die CPU-Zeit pro Frame; die Bibel erlaubt unter 2,5 s, Ziel unter 1 s.
+Hat der Shot eine Methode ton() -> (stereo float, samplerate), wird der Ton mitgerendert und angelegt
+(out/<id>.wav, im Master als PCM, in der Vorschau als AAC); --stumm schaltet das ab.
 """
 import os, sys, argparse, subprocess, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -29,6 +31,20 @@ def encoder(fn, mode, w, h):
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
 
+def mux(shot, fn, mode):
+    """Ton des Shots schreiben und an die Videodatei anlegen."""
+    import numpy as np
+    from scipy.io import wavfile
+    x, sr = shot.ton()
+    wav = os.path.join(OUT, f'{shot.id}.wav')
+    wavfile.write(wav, sr, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+    tmp = fn + '.tmp' + os.path.splitext(fn)[1]
+    acodec = ['-c:a', 'aac', '-b:a', '192k'] if mode == 'preview' else ['-c:a', 'pcm_s16le']
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', fn, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy']
+                   + acodec + ['-shortest', tmp], check=True)
+    os.replace(tmp, fn)
+
+
 def parse_range(r, n):
     if not r:
         return 0, n
@@ -48,6 +64,7 @@ def main(argv=None):
     g.add_argument('--preview', action='store_true', help='H.264 4:2:0 in halber Größe, zum Anschauen')
     g.add_argument('--lossless', action='store_true', help='FFV1 statt H.264 4:4:4 CRF 10')
     ap.add_argument('--raw', action='store_true', help='ohne Film-Finish')
+    ap.add_argument('--stumm', action='store_true', help='Ton des Shots nicht anlegen')
     ap.add_argument('-j', type=int, default=os.cpu_count() or 1, help='Prozesse (Standard: alle Kerne)')
     a = ap.parse_args(argv)
 
@@ -80,6 +97,8 @@ def main(argv=None):
         print()
         if rc != 0:
             raise SystemExit(f'ffmpeg-Fehler ({rc}) bei {fn}')
+        if hasattr(shot, 'ton') and not a.stumm and (f0, f1) == (0, shot.n):
+            mux(shot, fn, mode)
         mean, peak = sum(cpu) / len(cpu), max(cpu)
         flag = 'über Budget!' if mean > BUDGET else 'über Ziel' if mean > TARGET else 'ok'
         summary.append((shot.id, len(frames), mean, peak, flag))
