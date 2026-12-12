@@ -19,11 +19,11 @@ Danach alles mit `.mm/env/bin/python` (Windows: `.mm\env\python.exe`) aus dem Re
 | Pfad | Inhalt |
 |---|---|
 | `docs/BIBEL.md` | Serien-Bibel |
-| `engine/` | Mal-Engine (`paint`), Tusche-Cels (`ink`, `brush`), metrische Kamera (`cam`), Compositing und Film-Finish (`comp`). Aus „The Last Page“ übernommen, siehe `THIRD_PARTY.md` |
+| `engine/` | Mal-Engine (`paint`), Tusche-Cels (`ink`, `brush`), metrische Kamera (`cam`), Compositing und Film-Finish (`comp`), aus „The Last Page“ übernommen (siehe `THIRD_PARTY.md`). Neu: `gestalt` (die Gestalt als Cel, nur die Gestalt-Lane ändert es) |
 | `audio/` | Synthese-Kern (`core`) und Instrumente (`inst`) aus „The Last Page“ |
 | `prototypes/` | erste Tests: `still.py` (Standbild Feld bei Nacht), `testshot.py` (7-s-Testshot mit Ton). Eigene einfache Malschicht, noch ohne `engine/` |
 | `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest, `e00/s02.py` das Standbild „Feld bei Nacht“ mit `engine.paint` (Referenz für Look und Malreihenfolge) |
-| `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`; `master` fehlt noch |
+| `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`, `posenblatt.py` (Prüfbögen der Gestalt nach `qa/gestalt/`); `master` fehlt noch |
 | `refs/` | gemeinfreie Referenzbilder für den Kritiker; `refs/README.md` listet, was noch fehlt |
 
 ## Werkzeuge
@@ -34,6 +34,16 @@ python tools/sheet.py e01_s03              # Übersicht über den Shot
 python tools/sheet.py e01_s03 --strip 96 8 # Bewegungsstreifen mit Differenzen
 python tools/sheet.py e01_s03 --check      # Squint-Test, Handy bei halber Helligkeit
 python tools/render.py e01_s03 --preview   # Vorschau; ohne --preview nahezu verlustfrei nach out/
+```
+
+Die Gestalt kommt immer aus dem Modul, nie selbst gezeichnet:
+
+```python
+from engine import gestalt
+img = gestalt.draw(img, cam, (x, y, 0), 'neigen', f, [gestalt.lamp((lx, ly, 1.5)), gestalt.moon()],
+                   amount=a, lean=-1, fog=(.1, .4))
+# Posen: 'stehen', 'neigen' (Kopf zuerst, dann Körper), 'greifen', 'halb' (halb verdeckt, mit clip_u)
+# gestalt.cel(...) liefert die Ebene einzeln, z. B. um Halme davor zu malen; gestalt.fours(f) für Bewegung auf Vierern
 ```
 
 Shots erben von `tools.shot.Shot` und cachen unbewegte Platten mit `plate(id, name, version, build)`. Das Film-Finish (`engine.comp.finish`) wenden die Werkzeuge an, nicht der Shot; `finish = dict(grain, hal, vig)` steuert es.
@@ -47,10 +57,9 @@ Shots erben von `tools.shot.Shot` und cachen unbewegte Platten mit `plate(id, na
 
 ## Nächste Schritte
 
-1. Die Gestalt als eigenes Modul `engine/gestalt.py` mit Posenblatt, als Cel mit `engine.ink`.
-2. Den Testshot als `folgen/e00/s01.py` auf Engine und Shot-Schnittstelle umziehen.
-3. `tools/master.py`: Shots und Ton zum Master zusammenführen (H.264 1080p24, −14 LUFS).
-4. Restliche Referenzbilder nach `refs/` holen (Liste in `refs/README.md`).
+1. Den Testshot als `folgen/e00/s01.py` auf Engine und Shot-Schnittstelle umziehen.
+2. `tools/master.py`: Shots und Ton zum Master zusammenführen (H.264 1080p24, −14 LUFS).
+3. Restliche Referenzbilder nach `refs/` holen (Liste in `refs/README.md`).
 
 ## Offen für die Engine-Lane
 
