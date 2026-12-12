@@ -20,10 +20,10 @@ Danach alles mit `.mm/env/bin/python` (Windows: `.mm\env\python.exe`) aus dem Re
 |---|---|
 | `docs/BIBEL.md` | Serien-Bibel |
 | `engine/` | Mal-Engine (`paint`), Tusche-Cels (`ink`, `brush`), metrische Kamera (`cam`), Compositing und Film-Finish (`comp`), aus „The Last Page“ übernommen (siehe `THIRD_PARTY.md`). Neu: `gestalt` (die Gestalt als Cel, nur die Gestalt-Lane ändert es) |
-| `audio/` | Synthese-Kern (`core`) und Instrumente (`inst`) aus „The Last Page“; `sfx` mit den Geräuschen der Serie (Wind, Gras, Drone, Laterne, Aufflammen, Stille, Schnitt) |
+| `audio/` | Synthese-Kern (`core`) und Instrumente (`inst`) aus „The Last Page“; `sfx` mit den Geräuschen der Serie (Wind, Gras, Drone, Laterne, Aufflammen, Glocke, Sense und Wetzen, Schritte und Stroh, Knarren, Zither-Motiv „Garbe“, Raum im Freien, Stille, Schnitt) |
 | `prototypes/` | erste Tests: `still.py` (Standbild Feld bei Nacht), `testshot.py` (7-s-Testshot mit Ton). Eigene einfache Malschicht, noch ohne `engine/` |
 | `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest, `e00/s01.py` der Testshot (Gestalt, Licht aus, Ton), `e00/s02.py` das Standbild „Feld bei Nacht“ mit `engine.paint` (Referenz für Look und Malreihenfolge) |
-| `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`, `ton.py` (Ton eines Shots als Wellenform, Spektrogramm und Lautheit nach `qa/<id>/ton.png`), `posenblatt.py` (Prüfbögen der Gestalt nach `qa/gestalt/`), `master.py` (Folge zum Master) |
+| `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`, `ton.py` (Ton eines Shots als Wellenform, Spektrogramm und Lautheit nach `qa/<id>/ton.png`), `posenblatt.py` (Prüfbögen der Gestalt nach `qa/gestalt/`), `geraeusche.py` (Hörmuster aller Geräusche nach `out/geraeusche.mp3`, Prüfbilder nach `qa/geraeusche/`), `master.py` (Folge zum Master) |
 | `refs/` | gemeinfreie Referenzbilder für den Kritiker; `refs/README.md` listet, was noch fehlt |
 
 ## Werkzeuge
@@ -35,6 +35,7 @@ python tools/sheet.py e01_s03 --strip 96 8 # Bewegungsstreifen mit Differenzen
 python tools/sheet.py e01_s03 --check      # Squint-Test, Handy bei halber Helligkeit
 python tools/render.py e01_s03 --preview   # Vorschau; ohne --preview nahezu verlustfrei nach out/
 python tools/ton.py e01_s03                # Ton prüfen: out/e01_s03.wav, qa/e01_s03/ton.png
+python tools/geraeusche.py                 # Hörmuster der Geräusche aus audio.sfx, je Muster ein Prüfbild
 python tools/master.py folgen/e01          # Master: out/e01_master.mp4, −14 LUFS, Spitzen unter −1 dBTP, Bericht als JSON
 ```
 
@@ -63,9 +64,8 @@ Licht in einem Shot schalten: nie das ganze Bild dimmen. Nur die Anteile der Que
 
 ## Nächste Schritte
 
-1. Weitere Geräusche für die Pilotfolge in `audio/sfx.py`: Glocke der Kapelle, Sense, Schritte auf Stoppeln, knarrendes Holz, Zither-Motiv.
-2. Die Pilotfolge e01 nach `folgen/e01/SHOTLIST.md`.
-3. Restliche Referenzbilder nach `refs/` holen (Liste in `refs/README.md`).
+1. Die Pilotfolge e01 nach `folgen/e01/SHOTLIST.md`.
+2. Restliche Referenzbilder nach `refs/` holen (Liste in `refs/README.md`).
 
 ## Offen für die Engine-Lane
 
