@@ -23,7 +23,7 @@ Danach alles mit `.mm/env/bin/python` (Windows: `.mm\env\python.exe`) aus dem Re
 | `audio/` | Synthese-Kern (`core`) und Instrumente (`inst`) aus „The Last Page“; `sfx` mit den Geräuschen der Serie (Wind, Gras, Drone, Laterne, Aufflammen, Stille, Schnitt) |
 | `prototypes/` | erste Tests: `still.py` (Standbild Feld bei Nacht), `testshot.py` (7-s-Testshot mit Ton). Eigene einfache Malschicht, noch ohne `engine/` |
 | `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest, `e00/s01.py` der Testshot (Gestalt, Licht aus, Ton), `e00/s02.py` das Standbild „Feld bei Nacht“ mit `engine.paint` (Referenz für Look und Malreihenfolge) |
-| `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`, `ton.py` (Ton eines Shots als Wellenform, Spektrogramm und Lautheit nach `qa/<id>/ton.png`), `posenblatt.py` (Prüfbögen der Gestalt nach `qa/gestalt/`); `master` fehlt noch |
+| `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`, `ton.py` (Ton eines Shots als Wellenform, Spektrogramm und Lautheit nach `qa/<id>/ton.png`), `posenblatt.py` (Prüfbögen der Gestalt nach `qa/gestalt/`), `master.py` (Folge zum Master) |
 | `refs/` | gemeinfreie Referenzbilder für den Kritiker; `refs/README.md` listet, was noch fehlt |
 
 ## Werkzeuge
@@ -35,7 +35,10 @@ python tools/sheet.py e01_s03 --strip 96 8 # Bewegungsstreifen mit Differenzen
 python tools/sheet.py e01_s03 --check      # Squint-Test, Handy bei halber Helligkeit
 python tools/render.py e01_s03 --preview   # Vorschau; ohne --preview nahezu verlustfrei nach out/
 python tools/ton.py e01_s03                # Ton prüfen: out/e01_s03.wav, qa/e01_s03/ton.png
+python tools/master.py folgen/e01          # Master: out/e01_master.mp4, −14 LUFS, Spitzen unter −1 dBTP, Bericht als JSON
 ```
+
+Ein durchgehender Folgen-Ton (Musik über mehrere Shots) kommt in `folgen/eNN/ton.py` mit `ton(plan) -> (2, n)`; `plan` ist eine Liste von `(id, erster Frame, Anzahl Frames)`. `master.py` mischt ihn über den Ton der Shots.
 
 Die Gestalt kommt immer aus dem Modul, nie selbst gezeichnet:
 
@@ -60,10 +63,9 @@ Licht in einem Shot schalten: nie das ganze Bild dimmen. Nur die Anteile der Que
 
 ## Nächste Schritte
 
-1. `tools/master.py`: Shots und Ton zum Master zusammenführen (H.264 1080p24, −14 LUFS, Spitzen unter −1 dBTP mit `core.limiter_gain`).
-2. Weitere Geräusche für die Pilotfolge in `audio/sfx.py`: Glocke der Kapelle, Sense, Schritte auf Stoppeln, knarrendes Holz, Zither-Motiv.
-3. Die Pilotfolge e01 nach `folgen/e01/SHOTLIST.md`.
-4. Restliche Referenzbilder nach `refs/` holen (Liste in `refs/README.md`).
+1. Weitere Geräusche für die Pilotfolge in `audio/sfx.py`: Glocke der Kapelle, Sense, Schritte auf Stoppeln, knarrendes Holz, Zither-Motiv.
+2. Die Pilotfolge e01 nach `folgen/e01/SHOTLIST.md`.
+3. Restliche Referenzbilder nach `refs/` holen (Liste in `refs/README.md`).
 
 ## Offen für die Engine-Lane
 
