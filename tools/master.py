@@ -4,6 +4,9 @@
   python tools/master.py folgen/e01 --neu        # alle Shot-Master neu rendern
   python tools/master.py folgen/e01 --best       # H.264 mit preset slow statt veryfast (dauert 2–3-mal so lange)
   python tools/master.py folgen/e01 --nur-ton    # nur den Ton mischen und messen
+  python tools/master.py folgen/e01 --1440       # für YouTube auf 2560×1440 hochskaliert (-> e01_master_1440.mp4)
+  python tools/master.py folgen/e01 --crf 16     # Qualität: kleiner = besser und größer (Vorgabe 20)
+  python tools/master.py folgen/e01 --korn       # x264 -tune grain: Korn möglichst exakt erhalten (ca. 40 % größer)
 
 Ablauf:
   1. Shots sNN.py der Folge in Reihenfolge. Fehlt out/<id>.mkv oder ist es älter als die Shot-Datei,
@@ -12,7 +15,14 @@ Ablauf:
      ton(plan) -> (2, n), wird dieser Folgen-Ton (z. B. Musik über mehrere Shots) dazugemischt;
      plan ist eine Liste von (id, erster Frame, Anzahl Frames).
   3. Lautheit: integriert auf −14 LUFS, danach True-Peak-Limiter auf −1,3 dBTP (Ziel: unter −1 dBTP).
-  4. Bild: die Shot-Master hintereinander, umgewandelt nach yuv420p, CRF 16, dazu AAC 320 kbit/s.
+  4. Bild: die Shot-Master hintereinander, umgewandelt nach yuv420p, H.264 CRF 20, Schlüsselbild alle
+     2 s, dazu AAC 320 kbit/s. Das Filmkorn ist in jedem Frame neues Rauschen und frisst die meiste
+     Bitrate (gemessen am Kaltstart: CRF 16 168 MB, CRF 20 101 MB, CRF 22 76 MB für 20 s; mit
+     -tune grain je ca. 40 % mehr). Gröberes, weicheres Korn im Finish würde am meisten sparen.
+
+YouTube kodiert jedes Video neu. Bei körnigem Material lohnt sich --1440: Ab 1440p bekommt das Video
+bei YouTube einen besseren Codec mit mehr Bitrate, auch für Zuschauer in 1080p. Hochskaliert wird mit
+Lanczos; das Korn wird dabei etwas weicher, nicht schärfer.
 """
 import os, sys, argparse, subprocess, importlib.util, json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -84,6 +94,9 @@ def main(argv=None):
     ap.add_argument('--neu', action='store_true', help='alle Shot-Master neu rendern')
     ap.add_argument('--best', action='store_true', help='preset slow statt veryfast')
     ap.add_argument('--nur-ton', action='store_true', help='nur Ton mischen und messen')
+    ap.add_argument('--1440', dest='q1440', action='store_true', help='auf 2560×1440 hochskalieren (für YouTube)')
+    ap.add_argument('--crf', type=int, default=20, help='H.264-Qualität, Vorgabe 20 (16 = besser, größer)')
+    ap.add_argument('--korn', action='store_true', help='x264 -tune grain (Korn exakter, Datei größer)')
     a = ap.parse_args(argv)
 
     paths = resolve(a.folge)
@@ -107,10 +120,12 @@ def main(argv=None):
         for p in paths:
             s = load(p)
             fh.write(f"file '{os.path.abspath(shot_master(p, s, a.neu))}'\n")
-    fn = os.path.join(OUT, f'{name}_master.mp4')
+    fn = os.path.join(OUT, f'{name}_master' + ('_1440' if a.q1440 else '') + '.mp4')
+    skal = ['-vf', 'scale=2560:1440:flags=lanczos'] if a.q1440 else []
     cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', liste, '-i', wav,
-           '-map', '0:v', '-map', '1:a', '-r', str(int(FPS)),
-           '-c:v', 'libx264', '-preset', 'slow' if a.best else 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p',
+           '-map', '0:v', '-map', '1:a', '-r', str(int(FPS))] + skal + [
+           '-c:v', 'libx264', '-preset', 'slow' if a.best else 'veryfast'] + (['-tune', 'grain'] if a.korn else []) + ['-crf', str(a.crf),
+           '-g', str(int(FPS) * 2), '-pix_fmt', 'yuv420p',
            '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
            '-c:a', 'aac', '-b:a', '320k', '-ar', str(core.SR), '-movflags', '+faststart', '-shortest', fn]
     subprocess.run(cmd, check=True)
@@ -124,9 +139,13 @@ def main(argv=None):
     bericht['datei_true_peak'] = round(core.true_peak(dec), 2)
     print('Datei:', f"{bericht['datei_lufs']} LUFS, {bericht['datei_true_peak']} dBTP"
           + ('  WARNUNG: über −1 dBTP' if bericht['datei_true_peak'] > -1.0 else ''))
+    mb = os.path.getsize(fn) / 1e6
+    dauer = frames / FPS
+    bericht['datei_mb'] = round(mb, 1)
+    print(f'-> {os.path.relpath(fn)}  {mb:.0f} MB, {mb * 8 / dauer:.0f} Mbit/s'
+          + f', hochgerechnet auf 7 Minuten {mb / dauer * 420 / 1000:.1f} GB\n{info}')
     with open(os.path.join(OUT, f'{name}_master.json'), 'w') as fh:
         json.dump(dict(shots=plan, ton=bericht), fh, ensure_ascii=False, indent=1)
-    print(f'-> {os.path.relpath(fn)}\n{info}')
 
 
 if __name__ == '__main__':

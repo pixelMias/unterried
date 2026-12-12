@@ -37,6 +37,7 @@ python tools/render.py e01_s03 --preview   # Vorschau; ohne --preview nahezu ver
 python tools/ton.py e01_s03                # Ton prüfen: out/e01_s03.wav, qa/e01_s03/ton.png
 python tools/geraeusche.py                 # Hörmuster der Geräusche aus audio.sfx, je Muster ein Prüfbild
 python tools/master.py folgen/e01          # Master: out/e01_master.mp4, −14 LUFS, Spitzen unter −1 dBTP, Bericht als JSON
+python tools/master.py folgen/e01 --1440   # Upload-Fassung für YouTube in 2560×1440 (besserer YouTube-Codec); --crf, --korn siehe --help
 ```
 
 Ein durchgehender Folgen-Ton (Musik über mehrere Shots) kommt in `folgen/eNN/ton.py` mit `ton(plan) -> (2, n)`; `plan` ist eine Liste von `(id, erster Frame, Anzahl Frames)`. `master.py` mischt ihn über den Ton der Shots.
@@ -73,6 +74,6 @@ Licht in einem Shot schalten: nie das ganze Bild dimmen. Nur die Anteile der Que
 
 ## Offen für die Engine-Lane
 
-- Filmkorn in `comp.finish` ist pixelfein und wirkt auf 1:1 digital; Bibel und Kritiker wollen weiches Helligkeitskorn von 1,5–2 px, in den Schatten stärker.
+- Filmkorn in `comp.finish` ist pixelfein und wirkt auf 1:1 digital; Bibel und Kritiker wollen weiches Helligkeitskorn von 1,5–2 px, in den Schatten stärker. Pixelfeines Korn frisst außerdem die meiste Bitrate im Master (Kaltstart: 101 MB für 20 s bei CRF 20) und verschmiert bei YouTube; gröberes Korn spart beides.
 - `comp.finish` kostet allein ca. 0,3 s pro Frame (Halation auf Viertelgröße rechnen?).
 - Staub und Kratzer (Bibel: selten) fehlen im Finish noch.
