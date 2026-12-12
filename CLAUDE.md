@@ -77,3 +77,4 @@ Licht in einem Shot schalten: nie das ganze Bild dimmen. Nur die Anteile der Que
 - Filmkorn in `comp.finish` ist pixelfein und wirkt auf 1:1 digital; Bibel und Kritiker wollen weiches Helligkeitskorn von 1,5–2 px, in den Schatten stärker. Pixelfeines Korn frisst außerdem die meiste Bitrate im Master (Kaltstart: 101 MB für 20 s bei CRF 20) und verschmiert bei YouTube; gröberes Korn spart beides.
 - `comp.finish` kostet allein ca. 0,3 s pro Frame (Halation auf Viertelgröße rechnen?).
 - Staub und Kratzer (Bibel: selten) fehlen im Finish noch.
+- GPU-Weg (CuPy, mit Rückfall auf die CPU) für Finish und die Arbeit pro Frame (Remaps, Nebel, Compositing, Rauschen), sobald Shots aus Akt I zum Messen da sind. Rechner: Laptop Core Ultra 7 165H (16 Kerne, nur CPU), Desktop Xeon E5-1650 v4 (6 Kerne) mit RTX 5070. GPU und CPU rechnen nicht bit-genau gleich: einen Shot immer ganz auf einem Rechner rendern. Vorschauen dort über NVENC, Master weiter mit x264.
