@@ -213,37 +213,20 @@ class Shot(Base):
         return np.ascontiguousarray(img, dtype=f32)
 
     def ton(self, sr=48000):
-        """Stereo-Ton zum Shot (float, -1..1), Zeitmarken aus denselben Konstanten wie das Bild."""
-        from scipy.signal import butter, sosfilt
-        n = int(N / FPS * sr); t = np.arange(n) / sr; r = np.random.default_rng(5)
-        ss = lambda a, b, x: smooth(a, b, x)
-
-        def band(lo, hi, seed):
-            x = sosfilt(butter(2, [lo, hi], btype='band', fs=sr, output='sos'), np.random.default_rng(seed).normal(0, 1, n))
-            return x / np.abs(x).max()
-        gust = .55 + .45 * np.sin(2 * np.pi * .13 * t + 1) * np.sin(2 * np.pi * .07 * t + .4)
-        windL, windR = band(150, 900, 1) * gust, band(150, 900, 2) * gust
-        grass = band(1500, 2200, 3) * (.5 + .5 * np.sin(2 * np.pi * .21 * t))
-        drone = .5 * np.sin(2 * np.pi * 55 * t) + .35 * np.sin(2 * np.pi * 55.6 * t) + .2 * np.sin(2 * np.pi * 82.4 * t + .3)
-        t1 = DARK1 / FPS
-        after = ss(t1, t1 + .05, t)
-        drone = drone * ss(0, 2.5, t) * (1 + .6 * after) + after * .35 * np.sin(2 * np.pi * 58.3 * t) * np.exp(-(t - t1).clip(0) / 3)
-        duck = 1 - .9 * ss(3.85, 4.0, t) * (1 - ss(t1 - .02, t1, t))          # Stille vor dem Schrecken
-        crack = np.zeros(n)
-        for fr in range(N):
-            if DARK0 <= fr < DARK1 or fr >= CUT:
-                continue
-            rate = 30 if (84 <= fr < DARK0 or DARK1 <= fr < 120) else 5
-            for _ in range(r.poisson(rate / FPS)):
-                i = int((fr + r.random()) / FPS * sr); L = int(sr * .004)
-                if i + L < n:
-                    crack[i:i + L] += r.normal(0, 1, L) * np.exp(-np.arange(L) / (L / 4)) * r.uniform(.3, 1)
-        crack = sosfilt(butter(2, 1800, btype='high', fs=sr, output='sos'), crack)
-        tt = (t - t1).clip(0); on = t >= t1
-        whump = sosfilt(butter(2, 400, btype='low', fs=sr, output='sos'), r.normal(0, 1, n)) * on * np.exp(-tt / .09)
-        whump /= np.abs(whump).max() + 1e-9
-        thud = on * np.sin(2 * np.pi * (48 * tt - 12 * tt * tt)) * np.exp(-tt / .35)
-        mono = .12 * drone * (.12 + .88 * duck) + .05 * grass * duck + .16 * crack / (np.abs(crack).max() + 1e-9) + .25 * whump + .55 * thud
-        mix = np.stack([mono + .25 * windL * duck, mono + .25 * windR * duck], 1)
-        mix *= 1 - ss(CUT / FPS - .005, CUT / FPS, t)[:, None]               # harter Schnitt mit dem Bild
-        return (mix / np.abs(mix).max() * .7).astype(np.float32), sr
+        """Stereo-Ton (2, n) aus audio.sfx, Zeitmarken aus denselben Konstanten wie das Bild."""
+        from audio import sfx
+        n = sfx.length(N)
+        t_aus, t_an = sfx.fr(DARK0), sfx.fr(DARK1)
+        still = sfx.duck(n, [(t_aus - .1, t_an)], tiefe=.9, rampe=(.15, .02))      # Stille vor dem Schrecken
+        nach = 1 + .6 * sfx.smoothstep((np.arange(n) / sfx.SR - t_an) / .05)        # Drone schwillt danach an
+        hell = [lantern(f) if f < CUT else 0.0 for f in range(N)]
+        mix = sfx.mischen([
+            (sfx.wind(n, seed=1, staerke=still), .25),
+            (sfx.gras(n, seed=2, dichte=30, pan=.3, staerke=still), .05),
+            (sfx.drone(n, seed=3, grund=55, anschwellen=nach * (.12 + .88 * still)), .17),
+            (sfx.drone(n, seed=4, grund=58.3, quinte=False) * np.exp(-np.clip(np.arange(n) / sfx.SR - t_an, 0, None) / 3)
+             * (np.arange(n) / sfx.SR >= t_an), .5 * .17),                         # fremder Ton nach dem Schrecken
+            (sfx.laterne(hell, seed=5, n=n), .16),
+            (sfx.aufflammen(n, t_an, seed=6), 1.0),
+        ])
+        return sfx.schnitt(mix, sfx.fr(CUT)).astype(np.float32), sr

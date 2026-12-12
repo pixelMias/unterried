@@ -36,6 +36,9 @@ def mux(shot, fn, mode):
     import numpy as np
     from scipy.io import wavfile
     x, sr = shot.ton()
+    x = np.asarray(x)
+    if x.ndim == 2 and x.shape[0] == 2 and x.shape[1] != 2:
+        x = x.T                                       # audio.core rechnet (2, n), WAV braucht (n, 2)
     wav = os.path.join(OUT, f'{shot.id}.wav')
     wavfile.write(wav, sr, (np.clip(x, -1, 1) * 32767).astype(np.int16))
     tmp = fn + '.tmp' + os.path.splitext(fn)[1]
