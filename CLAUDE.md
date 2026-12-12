@@ -19,10 +19,10 @@ Danach alles mit `.mm/env/bin/python` (Windows: `.mm\env\python.exe`) aus dem Re
 | Pfad | Inhalt |
 |---|---|
 | `docs/BIBEL.md` | Serien-Bibel |
-| `engine/` | Mal-Engine (`paint`), Tusche-Cels (`ink`, `brush`), metrische Kamera (`cam`), Compositing und Film-Finish (`comp`), aus „The Last Page“ übernommen (siehe `THIRD_PARTY.md`). Neu: `gestalt` (die Gestalt als Cel, nur die Gestalt-Lane ändert es) |
+| `engine/` | Mal-Engine (`paint`), Tusche-Cels (`ink`, `brush`), metrische Kamera (`cam`), Compositing und Film-Finish (`comp`), aus „The Last Page“ übernommen (siehe `THIRD_PARTY.md`). Neu: `gestalt` (die Gestalt als Cel, nur die Gestalt-Lane ändert es), `schrift` (gezeichnete Breitfeder-Schrift für Tafeln und Titel: eigene Buchstabenskelette, Feder als gezogenes Plättchen, trockene Gouache) |
 | `audio/` | Synthese-Kern (`core`) und Instrumente (`inst`) aus „The Last Page“; `sfx` mit den Geräuschen der Serie (Wind, Gras, Drone, Laterne, Aufflammen, Glocke, Sense und Wetzen, Schritte und Stroh, Knarren, Zither-Motiv „Garbe“, Raum im Freien, Stille, Schnitt) |
 | `prototypes/` | erste Tests: `still.py` (Standbild Feld bei Nacht), `testshot.py` (7-s-Testshot mit Ton). Eigene einfache Malschicht, noch ohne `engine/` |
-| `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest, `e00/s01.py` der Testshot (Gestalt, Licht aus, Ton), `e00/s02.py` das Standbild „Feld bei Nacht“ mit `engine.paint` (Referenz für Look und Malreihenfolge) |
+| `folgen/` | Shots je Folge (`folgen/e01/s01.py` …). `e00/s00.py` ist der Werkzeugtest, `e00/s01.py` der Testshot (Gestalt, Licht aus, Ton), `e00/s02.py` das Standbild „Feld bei Nacht“ mit `engine.paint` (Referenz für Look und Malreihenfolge). `e01/welt.py` hält, was die Shots der Pilotfolge teilen (Zeitplan, durchgehender Ton je Akt, Tafeln); fertig: Akt 0 (s01–s05) |
 | `tools/` | `shot.py` (Basisklasse `Shot`, `plate()`-Cache, Finish), `still.py`, `sheet.py`, `render.py`, `ton.py` (Ton eines Shots als Wellenform, Spektrogramm und Lautheit nach `qa/<id>/ton.png`), `posenblatt.py` (Prüfbögen der Gestalt nach `qa/gestalt/`), `geraeusche.py` (Hörmuster aller Geräusche nach `out/geraeusche.mp3`, Prüfbilder nach `qa/geraeusche/`), `master.py` (Folge zum Master) |
 | `refs/` | gemeinfreie Referenzbilder für den Kritiker; `refs/README.md` listet, was noch fehlt |
 
@@ -53,6 +53,10 @@ img = gestalt.draw(img, cam, (x, y, 0), 'neigen', f, [gestalt.lamp((lx, ly, 1.5)
 
 Shots erben von `tools.shot.Shot` und cachen unbewegte Platten mit `plate(id, name, version, build)`. Das Film-Finish (`engine.comp.finish`) wenden die Werkzeuge an, nicht der Shot; `finish = dict(grain, hal, vig)` steuert es. Eine optionale Methode `ton()` liefert `(stereo float (2, n), samplerate)`, gebaut aus `audio.sfx` mit Zeitmarken in Frames (`sfx.fr`, `sfx.length`); `render.py` legt den Ton dann an.
 
+Texttafeln und Titel kommen aus `engine.schrift` (`maske(zeilen, cx, cy, xh, f=f // 3, daten=True)` und `auftragen(...)`), nie aus einem Font.
+
+Ton einer Folge mit absoluten Pegeln bauen, nicht pro Shot normieren (`sfx.mischen` normiert!); Ton, der über Schnitte läuft, einmal pro Akt in `welt.py` erzeugen und pro Shot ausschneiden.
+
 Licht in einem Shot schalten: nie das ganze Bild dimmen. Nur die Anteile der Quelle nehmen (Bodenlicht, Nebelhof, Glas, Glühen), Himmel und Mond bleiben stehen (siehe `e00/s01.py`).
 
 ## Regeln
@@ -64,7 +68,7 @@ Licht in einem Shot schalten: nie das ganze Bild dimmen. Nur die Anteile der Que
 
 ## Nächste Schritte
 
-1. Die Pilotfolge e01 nach `folgen/e01/SHOTLIST.md`.
+1. Die Pilotfolge e01 nach `folgen/e01/SHOTLIST.md`: Akt 0 steht, weiter mit Akt I (s06–s15).
 2. Restliche Referenzbilder nach `refs/` holen (Liste in `refs/README.md`).
 
 ## Offen für die Engine-Lane

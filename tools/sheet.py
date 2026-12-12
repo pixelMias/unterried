@@ -104,7 +104,7 @@ def main(argv=None):
                 dd = cv2.absdiff(p, q).max(axis=2).astype(np.float32) * 6
                 diffs.append(tile(np.repeat(np.clip(dd, 0, 255).astype(np.uint8)[..., None], 3, -1), tw))
             diffs = [label(t, 'Differenz x6' if i else '') for i, t in enumerate(diffs)]
-            out = grid(top + diffs, len(frames), title=f'{shot.id}  Bewegung f{frames[0]}-f{frames[-1]}')
+            out = grid(top + diffs, len(frames), title=f'{shot.id}  Bewegung f{frames[0]}-f{frames[-1]}, ohne Finish (kein Korn, kein Bildstand)')
             fn = os.path.join(d, f'strip_f{frames[0]:04d}.jpg')
 
         elif a.check:
